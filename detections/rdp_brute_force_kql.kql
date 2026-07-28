@@ -1,0 +1,13 @@
+SecurityEvent
+| where EventID == 4625
+| where Account !contains "window manager"
+| summarize AttemptCount = count(), LastAttempt = max(TimeGenerated) by Account, IpAddress = tostring(IpAddress), Computer
+| where AttemptCount > 3
+// Extract geographic details from the IP address
+| extend GeoInfo = geo_info_from_ip_address(IpAddress)
+| extend Country = tostring(GeoInfo.country),
+         State = tostring(GeoInfo.state),
+         City = tostring(GeoInfo.city)
+// ONLY keep non-US traffic so I never get blocked
+| where Country != "United States"
+| project Account, IpAddress, Country, State, City, AttemptCount, LastAttempt, Computer
