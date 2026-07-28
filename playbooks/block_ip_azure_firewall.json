@@ -1,0 +1,177 @@
+{
+    "definition": {
+        "metadata": {
+            "notes": {}
+        },
+        "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+        "contentVersion": "1.0.0.0",
+        "triggers": {
+            "Microsoft_Sentinel_incident": {
+                "type": "ApiConnectionWebhook",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                        }
+                    },
+                    "body": {
+                        "callback_url": "@{listCallbackUrl()}"
+                    },
+                    "path": "/incident-creation"
+                }
+            }
+        },
+        "actions": {
+            "Entities_-_Get_IPs": {
+                "type": "ApiConnection",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['azuresentinel']['connectionId']"
+                        }
+                    },
+                    "method": "post",
+                    "body": "@triggerBody()?['object']?['properties']?['relatedEntities']",
+                    "path": "/entities/ip"
+                },
+                "runAfter": {}
+            },
+            "For_each": {
+                "type": "Foreach",
+                "foreach": "@body('Entities_-_Get_IPs')?['IPs']",
+                "actions": {
+                    "Append_to_array_variable": {
+                        "type": "AppendToArrayVariable",
+                        "inputs": {
+                            "name": "UpdatedIPs",
+                            "value": "@item()?['Address']"
+                        }
+                    }
+                },
+                "runAfter": {
+                    "Initialize_variables": [
+                        "Succeeded"
+                    ]
+                },
+                "runtimeConfiguration": {
+                    "concurrency": {
+                        "repetitions": 1
+                    }
+                }
+            },
+            "Read_a_resource": {
+                "type": "ApiConnection",
+                "inputs": {
+                    "host": {
+                        "connection": {
+                            "name": "@parameters('$connections')['arm-1']['connectionId']"
+                        }
+                    },
+                    "method": "get",
+                    "path": "/subscriptions/@{encodeURIComponent('cbdfbf92-e103-4aa7-9b98-d29ddeca6c0a')}/resourcegroups/@{encodeURIComponent('E-Love-Group')}/providers/@{encodeURIComponent('Microsoft.Network')}/@{encodeURIComponent('ipGroups/Blocked-Attackers-IPGroup')}",
+                    "queries": {
+                        "x-ms-api-version": "2023-09-01"
+                    }
+                },
+                "runAfter": {
+                    "Entities_-_Get_IPs": [
+                        "Succeeded"
+                    ]
+                }
+            },
+            "Initialize_variables": {
+                "type": "InitializeVariable",
+                "inputs": {
+                    "variables": [
+                        {
+                            "name": "UpdatedIPs",
+                            "type": "array",
+                            "value": "@body('Read_a_resource')?['properties']?['ipAddresses']"
+                        }
+                    ]
+                },
+                "runAfter": {
+                    "Read_a_resource": [
+                        "Succeeded"
+                    ]
+                }
+            },
+            "For_each_1": {
+                "type": "Foreach",
+                "foreach": "@body('Entities_-_Get_IPs')?['IPs']",
+                "actions": {
+                    "Create_or_update_a_resource": {
+                        "type": "ApiConnection",
+                        "inputs": {
+                            "host": {
+                                "connection": {
+                                    "name": "@parameters('$connections')['arm-1']['connectionId']"
+                                }
+                            },
+                            "method": "put",
+                            "body": {
+                                "location": "eastus",
+                                "properties": {
+                                    "ipAddresses": "@union(body('Read_a_resource')?['properties']?['ipAddresses'], variables('UpdatedIPs'))"
+                                }
+                            },
+                            "path": "/subscriptions/@{encodeURIComponent('cbdfbf92-e103-4aa7-9b98-d29ddeca6c0a')}/resourcegroups/@{encodeURIComponent('E-Love-Group')}/providers/@{encodeURIComponent('Microsoft.Network')}/@{encodeURIComponent('ipGroups/Blocked-Attackers-IPGroup')}",
+                            "queries": {
+                                "x-ms-api-version": "2023-09-01"
+                            },
+                            "retryPolicy": {
+                                "type": "exponential",
+                                "count": 5,
+                                "interval": "PT20S",
+                                "minimumInterval": "PT10S",
+                                "maximumInterval": "PT1M",
+                                "httpStatusCodes": [
+                                    400
+                                ]
+                            }
+                        }
+                    }
+                },
+                "runAfter": {
+                    "For_each": [
+                        "Succeeded"
+                    ]
+                }
+            }
+        },
+        "outputs": {},
+        "parameters": {
+            "$connections": {
+                "type": "Object",
+                "defaultValue": {}
+            }
+        }
+    },
+    "parameters": {
+        "$connections": {
+            "type": "Object",
+            "value": {
+                "azuresentinel": {
+                    "id": "/subscriptions/cbdfbf92-e103-4aa7-9b98-d29ddeca6c0a/providers/Microsoft.Web/locations/eastus/managedApis/azuresentinel",
+                    "connectionId": "/subscriptions/cbdfbf92-e103-4aa7-9b98-d29ddeca6c0a/resourceGroups/E-Love-Group/providers/Microsoft.Web/connections/azuresentinel-AzureFirewall-BlockIP-IPGroups",
+                    "connectionName": "azuresentinel-AzureFirewall-BlockIP-IPGroups",
+                    "connectionProperties": {
+                        "authentication": {
+                            "type": "ManagedServiceIdentity"
+                        }
+                    }
+                },
+                "arm-1": {
+                    "id": "/subscriptions/cbdfbf92-e103-4aa7-9b98-d29ddeca6c0a/providers/Microsoft.Web/locations/eastus/managedApis/arm",
+                    "connectionId": "/subscriptions/cbdfbf92-e103-4aa7-9b98-d29ddeca6c0a/resourceGroups/E-Love-Group/providers/Microsoft.Web/connections/arm-1",
+                    "connectionName": "arm-1",
+                    "connectionProperties": {
+                        "authentication": {
+                            "type": "ManagedServiceIdentity"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
