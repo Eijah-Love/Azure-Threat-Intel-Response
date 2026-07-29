@@ -1,0 +1,31 @@
+let dt_lookBack = 1h;
+let ioc_lookBack = 14d;
+let IP_TI = 
+ThreatIntelIndicators
+| where TimeGenerated >= ago(ioc_lookBack)
+//extract key part of kv pair
+| extend IndicatorType = replace(@"\[|\]|\""", "", tostring(split(ObservableKey, ":", 0)))
+| where IndicatorType == "ipv4-addr"
+| extend TrafficLightProtocolLevel = tostring(parse_json(AdditionalFields).TLPLevel)
+| extend NetworkSourceIP = ObservableValue
+| extend IoC = NetworkSourceIP
+| extend IndicatorId = tostring(split(Id, "--")[2])
+| summarize LatestIndicatorTime = arg_max(TimeGenerated, *) by Id, ObservableValue
+| where IsActive and (ValidUntil > now() or isempty(ValidUntil));
+IP_TI
+ | project-reorder *, IsActive, Tags, TrafficLightProtocolLevel, NetworkSourceIP, Type, IoC
+| join kind=innerunique // using innerunique to keep perf fast and result set low, we only need one match to indicate potential malicious activity that needs to be investigated
+(
+_Im_Dns(starttime=ago(dt_lookBack))
+| where isnotempty(DnsResponseName)
+| summarize imDns_mintime=min(TimeGenerated), imDns_maxtime=max(TimeGenerated) by SrcIpAddr, DnsQuery, DnsResponseName, Dvc, EventProduct, EventVendor
+| extend addresses = extract_all (@'(\d+\.\d+\.\d+\.\d+)', DnsResponseName)
+| mv-expand IoC = addresses to typeof(string)
+)
+on IoC
+| where imDns_mintime < ValidUntil
+| extend Description = tostring(parse_json(Data).description)
+| extend ActivityGroupNames = extract(@"ActivityGroup:(\S+)", 1, tostring(parse_json(Data).labels))
+| extend ThreatType = tostring(Data.indicator_types[0])
+| project imDns_mintime, imDns_maxtime, Description, ActivityGroupNames, IndicatorId, ThreatType, LatestIndicatorTime, ValidUntil, Confidence, 
+SrcIpAddr, IoC, Dvc, EventVendor, EventProduct, DnsQuery, DnsResponseName, Type
