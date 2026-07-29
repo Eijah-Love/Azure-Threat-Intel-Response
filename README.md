@@ -5,10 +5,15 @@ I engineered custom Kusto Query Language (KQL) detection rules within Microsoft 
 
 Finally, I developed a automated response workflow using Microsoft Sentinel Automation Rules and Playbooks, which leverage the Logic Apps engine. These playbooks trigger instantly on incident creation, executing a series of steps to automatically add the confirmed attacker IPs to a dedicated Azure Firewall IP Group, thereby neutralizing the threat at the perimeter without manual intervention.
 
-<br>
+
 <br>
 
-<img width="2816" height="1536" alt="Gemini_Generated_Image_r5ilhir5ilhir5il" src="https://github.com/user-attachments/assets/25554505-5853-49c4-8485-0411f22cfa8e" />
+<p align="center">
+  <img width="950"  alt="Gemini_Generated_Image_r5ilhir5ilhir5il" src="https://github.com/user-attachments/assets/25554505-5853-49c4-8485-0411f22cfa8e" />
+</p>
+
+
+<br>
 
 # Key Features & Capabilities
 * Telemetry & Attack Surface Simulation: Configured an exposed RDP virtual machine environment in Azure to monitor and capture live brute-force attacks from malicious actors.
@@ -23,8 +28,8 @@ Finally, I developed a automated response workflow using Microsoft Sentinel Auto
 
 * Automated Perimeter Defense: Developed orchestration workflows using Microsoft Sentinel Playbooks, Automation Rules, and Azure Logic Apps to dynamically add malicious attacker IPs to Azure Firewall blocklists.
 
-
 <br>
+
 
 # Tech Stack
 * Cloud Platform: Microsoft Azure
