@@ -68,7 +68,7 @@
                         }
                     },
                     "method": "get",
-                    "path": "/subscriptions/@{encodeURIComponent('cbdfbf92-e103-4aa7-9b98-d29ddeca6c0a')}/resourcegroups/@{encodeURIComponent('E-Love-Group')}/providers/@{encodeURIComponent('Microsoft.Network')}/@{encodeURIComponent('ipGroups/Blocked-Attackers-IPGroup')}",
+                    "path": "/subscriptions/@{encodeURIComponent('')}/resourcegroups/@{encodeURIComponent('E-Love-Group')}/providers/@{encodeURIComponent('Microsoft.Network')}/@{encodeURIComponent('ipGroups/Blocked-Attackers-IPGroup')}",
                     "queries": {
                         "x-ms-api-version": "2023-09-01"
                     }
@@ -115,7 +115,7 @@
                                     "ipAddresses": "@union(body('Read_a_resource')?['properties']?['ipAddresses'], variables('UpdatedIPs'))"
                                 }
                             },
-                            "path": "/subscriptions/@{encodeURIComponent('cbdfbf92-e103-4aa7-9b98-d29ddeca6c0a')}/resourcegroups/@{encodeURIComponent('E-Love-Group')}/providers/@{encodeURIComponent('Microsoft.Network')}/@{encodeURIComponent('ipGroups/Blocked-Attackers-IPGroup')}",
+                            "path": "/subscriptions/@{encodeURIComponent('')}/resourcegroups/@{encodeURIComponent('E-Love-Group')}/providers/@{encodeURIComponent('Microsoft.Network')}/@{encodeURIComponent('ipGroups/Blocked-Attackers-IPGroup')}",
                             "queries": {
                                 "x-ms-api-version": "2023-09-01"
                             },
@@ -152,8 +152,8 @@
             "type": "Object",
             "value": {
                 "azuresentinel": {
-                    "id": "/subscriptions/cbdfbf92-e103-4aa7-9b98-d29ddeca6c0a/providers/Microsoft.Web/locations/eastus/managedApis/azuresentinel",
-                    "connectionId": "/subscriptions/cbdfbf92-e103-4aa7-9b98-d29ddeca6c0a/resourceGroups/E-Love-Group/providers/Microsoft.Web/connections/azuresentinel-AzureFirewall-BlockIP-IPGroups",
+                    "id": ,
+                    "connectionId": ,
                     "connectionName": "azuresentinel-AzureFirewall-BlockIP-IPGroups",
                     "connectionProperties": {
                         "authentication": {
@@ -162,8 +162,8 @@
                     }
                 },
                 "arm-1": {
-                    "id": "/subscriptions/cbdfbf92-e103-4aa7-9b98-d29ddeca6c0a/providers/Microsoft.Web/locations/eastus/managedApis/arm",
-                    "connectionId": "/subscriptions/cbdfbf92-e103-4aa7-9b98-d29ddeca6c0a/resourceGroups/E-Love-Group/providers/Microsoft.Web/connections/arm-1",
+                    "id": ,
+                    "connectionId": ,
                     "connectionName": "arm-1",
                     "connectionProperties": {
                         "authentication": {
