@@ -1,0 +1,7 @@
+SecurityEvent
+| where Activity contains "success" 
+| where Account !contains "system" 
+| where Account !contains "window manager" 
+| where Account !contains "font driver host"
+| where Account !contains "local service"
+| where Account !contains "network service"
