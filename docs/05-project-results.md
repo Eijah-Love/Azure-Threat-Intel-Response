@@ -48,5 +48,5 @@
 * Confirmed successful ingestion of blocked threat actors, actively mitigating over 100 unique IP addresses to safeguard network resources.
 
 <p align="center">
-  <img width="850" alt="image" src="https://github.com/user-attachments/assets/f6ae1811-5905-4166-b57e-6a4ce8d599f1" />
+  <img width="1202" height="568" alt="Screenshot 2026-07-30 101255" src="https://github.com/user-attachments/assets/1410ad86-619e-4e67-99ee-7b2ef267c035" />
 </p>
