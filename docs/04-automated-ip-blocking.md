@@ -48,5 +48,5 @@
 * Confirmed successful drop telemetry and verified updated block lists within the monitoring logs.
 
 <p align="center">
-  <img width="850" alt="image" src="https://github.com/user-attachments/assets/c9569b40-c714-45bd-9549-352ad68f58df" />
+  <img width="650" alt="image" src="https://github.com/user-attachments/assets/c9569b40-c714-45bd-9549-352ad68f58df" />
 </p>
